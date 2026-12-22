@@ -167,8 +167,8 @@
 <body>
     <div class="container">
         <header>
-            <h1>🔢 Math Visualization Gallery</h1>
-            <p class="subtitle">Interactive Mathematical Tools & Visualizations</p>
+            <h1>🔢 Mental Math Gallery</h1>
+            <p class="subtitle">Mental Mathematical Tools & Visualizations</p>
         </header>
 
         <div id="content">
@@ -235,7 +235,7 @@
                 
                 const files = await response.json();
                 const htmlFiles = files.filter(file => 
-                    file.type === 'file' && file.name.endsWith('.html')
+                    file.type === 'file' && file.name.endsWith('.html') && file.name !== 'index.html'
                 );
                 
                 if (htmlFiles.length === 0) {
