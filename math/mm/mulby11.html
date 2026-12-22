@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Multiply by 11</title>
+<meta name="claude:search" content="A mental math trick for multiplying two-digit numbers by 11. Read the steps on the first card, then swipe to practise with random questions whose answers appear after a countdown.">
+<style>
+:root{color-scheme:light;--bg:#e6ecf8;--card:#fff;--ink:#17214a;--soft:#56618a;--hot:#c2255c;--tile:#ffd84d;--on:#17214a;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1430;--card:#1b2247;--ink:#eef1ff;--soft:#aab3da;--hot:#ff7aa8}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1430;--card:#1b2247;--ink:#eef1ff;--soft:#aab3da;--hot:#ff7aa8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#view{flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
+#track{display:flex;height:100%;transition:transform .3s}
+section{flex:0 0 100%;padding:16px;overflow-y:auto}
+.card{background:var(--card);border-radius:20px;padding:24px;max-width:420px;min-height:100%;margin:auto;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-size:1.5rem;line-height:1.2}
+ol{padding-left:22px}
+.stage{position:relative;height:160px;width:240px;margin:0 auto;flex:none}
+.stage b,.stage i{position:absolute;left:88px;top:72px;width:64px;height:72px;display:grid;place-items:center;border-radius:12px;background:var(--tile);color:var(--on);font:800 2.4rem system-ui,sans-serif}
+.stage i.spark{left:115px;top:103px;width:10px;height:10px;border-radius:50%;background:var(--hot)}
+.stage i.carry{left:102px;top:56px;width:36px;height:36px;border-radius:50%;background:var(--hot);color:var(--card);font-size:1.2rem}
+#q{font-size:3.2rem;font-weight:800;text-align:center}
+#wait{text-align:center;color:var(--soft);min-height:1.5em}
+#ans{display:flex;flex-direction:column;gap:12px;text-align:center;visibility:hidden}
+.total{font-size:1.4rem;font-weight:800;color:var(--hot)}
+button{font:inherit;font-weight:700;min-height:48px;border-radius:12px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.main{background:var(--ink);color:var(--card)}
+.push{margin-top:auto}
+nav{display:flex;justify-content:center;gap:4px;padding:4px}
+nav button{width:48px;border:0;font-size:1.4rem;color:var(--soft)}
+nav button[aria-current="true"]{color:var(--hot)}
+.play .step{animation:pop .6s both;animation-delay:calc(var(--d)*.9s)}
+@keyframes pop{from{opacity:0;transform:translateY(-16px) scale(.6)}70%{transform:translateY(0) scale(1.12)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#track{transition:none}.play .step{animation:none}}
+</style>
+</head>
+<body>
+<main id="view"><div id="track">
+<section id="c1"><div class="card">
+  <h1>Multiply by 11 (Two-Digit Numbers)</h1>
+  <p>To multiply a two-digit number by 11:</p>
+  <ol><li>Keep the first digit.</li><li>Add the two digits.</li><li>Keep the last digit.</li></ol>
+  <p><strong>Example: 32 × 11</strong></p>
+  <div id="demo" class="play">
+    <ul><li class="step" style="--d:0">First digit: 3</li><li class="step" style="--d:1">Add digits: 3 + 2 = 5</li><li class="step" style="--d:2">Last digit: 2</li></ul>
+    <div class="stage" id="stage1" aria-hidden="true"></div>
+    <p class="total step" style="--d:3.3">Answer = 352</p>
+  </div>
+  <button id="replay">Replay example</button>
+  <button class="main push" id="go">Swipe left to practise</button>
+</div></section>
+<section id="c2" inert style="visibility:hidden"><div class="card">
+  <h2>Your turn</h2>
+  <p id="q"></p>
+  <p id="wait" aria-live="polite"></p>
+  <div id="ans" aria-live="polite">
+    <div class="stage" id="tiles" aria-hidden="true"></div>
+    <p id="how"></p>
+    <p class="total" id="total"></p>
+  </div>
+  <button class="main push" id="next">New question</button>
+</div></section>
+</div></main>
+<nav aria-label="Cards"><button aria-label="Card 1" aria-current="true">●</button><button aria-label="Card 2" aria-current="false">●</button></nav>
+<script>
+const DELAY = 5; // seconds before the answer shows
+const $ = id => document.getElementById(id);
+let page = 0, timer, last, x, y;
+
+function question(){
+  clearInterval(timer);
+  let n;
+  do n = 10 + Math.floor(Math.random() * 90); while (n === last);
+  last = n;
+  const a = Math.floor(n / 10), b = n % 10, s = a + b;
+  $('q').textContent = n + ' × 11';
+  $('ans').style.visibility = 'hidden';
+  $('ans').classList.remove('play');
+  $('total').className = 'total step';
+  $('total').style.setProperty('--d', s > 9 ? 4.5 : 3.3);
+  $('how').textContent = `Add the digits: ${a} + ${b} = ${s}` +
+    (s > 9 ? `. Keep ${s % 10} in the middle and carry 1: ${a} + 1 = ${a + 1}.` : '');
+  $('total').textContent = 'Answer = ' + n * 11;
+  let left = DELAY;
+  const tick = () => {
+    if (left) $('wait').textContent = 'Answer in ' + left-- + '…';
+    else { clearInterval(timer); $('wait').textContent = ''; $('ans').style.visibility = 'visible'; $('ans').classList.add('play'); play($('tiles'), n); }
+  };
+  tick();
+  timer = setInterval(tick, 1000);
+}
+
+// Digits split, copies jump into the gap, then merge into their sum
+function play(box, n){
+  const a = Math.floor(n / 10), b = n % 10, s = a + b;
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  box.innerHTML = '';
+  const add = (tag, text, cls = '') => {
+    const el = document.createElement(tag);
+    el.textContent = text; el.className = cls;
+    return box.appendChild(el);
+  };
+  const move = (el, frames, delay, duration) => el.animate(frames, {
+    delay: still ? 0 : delay, duration: still ? 1 : duration, fill: 'both', easing: 'ease-in-out'
+  });
+  const at = (x, y = 0, extra = '') => ({ transform: `translate(${x}px,${y}px) ${extra}` });
+
+  const left = add('b', a), right = add('b', b);
+  move(left, [at(-34), at(-44, -8, 'rotate(-12deg)'), at(-76)], 500, 700);
+  move(right, [at(34), at(44, -8, 'rotate(12deg)'), at(76)], 500, 700);
+
+  [[a, -1], [b, 1]].forEach(([d, side]) => {
+    move(add('i', d), [
+      { ...at(76 * side), opacity: 0 },
+      { ...at(60 * side, -70, `rotate(${180 * side}deg)`), opacity: 1, offset: .4 },
+      { ...at(14 * side, -40, `rotate(${360 * side}deg)`), opacity: 1, offset: .8 },
+      { ...at(0, 0, 'scale(.2)'), opacity: 0 }
+    ], 1300, 1100);
+  });
+
+  const mid = add('b', s);
+  move(mid, [at(0, 0, 'scale(0)'), at(0, 0, 'scale(1.4) rotate(10deg)'), at(0, 0, 'scale(1)')], 2300, 500);
+
+  for (let k = 0; k < 12; k++) {
+    const r = k * Math.PI / 6;
+    move(add('i', '', 'spark'), [
+      { ...at(0), opacity: 0 },
+      { ...at(30 * Math.cos(r), 30 * Math.sin(r)), opacity: 1 },
+      { ...at(80 * Math.cos(r), 70 * Math.sin(r), 'scale(0)'), opacity: 0 }
+    ], 2350, 700);
+  }
+
+  if (s > 9) { // the 1 hops over to the first digit
+    const one = add('i', 1, 'carry');
+    move(one, [
+      { ...at(0), opacity: 0 },
+      { ...at(0, -20), opacity: 1, offset: .2 },
+      { ...at(-40, -55), opacity: 1, offset: .6 },
+      { ...at(-76), opacity: 0 }
+    ], 3100, 900).onfinish = () => {
+      left.textContent = a + 1;
+      move(left, [at(-76, 0, 'rotateY(90deg)'), at(-76, 0, 'scale(1.3)'), at(-76)], 0, 450);
+    };
+    move(mid, [{ opacity: 1 }, { opacity: 1 }], 3100, 1).onfinish = () => mid.textContent = s % 10;
+  }
+}
+
+function show(i){
+  if (i === page) return;
+  page = i;
+  $('track').style.transform = `translateX(${-100 * i}%)`;
+  $('c2').style.visibility = i ? 'visible' : 'hidden';
+  $('c1').inert = i === 1;
+  $('c2').inert = i === 0;
+  document.querySelectorAll('nav button').forEach((d, k) => d.setAttribute('aria-current', k === i));
+  i ? question() : clearInterval(timer);
+}
+
+$('view').addEventListener('pointerdown', e => { x = e.clientX; y = e.clientY; });
+$('view').addEventListener('pointerup', e => {
+  const dx = e.clientX - x, dy = e.clientY - y;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(dx < 0 ? 1 : 0);
+});
+$('go').onclick = () => show(1);
+$('replay').onclick = () => {
+  const el = $('demo');
+  el.classList.remove('play');
+  void el.offsetWidth; // restarts the animation
+  el.classList.add('play');
+  play($('stage1'), 32);
+};
+play($('stage1'), 32);
+$('next').onclick = question;
+document.querySelectorAll('nav button').forEach((d, k) => d.onclick = () => show(k));
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') show(1);
+  if (e.key === 'ArrowLeft') show(0);
+});
+</script>
+</body>
+</html>

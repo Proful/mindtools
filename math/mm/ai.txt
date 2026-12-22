@@ -1,0 +1,45 @@
+html css js only
+mobile optimized
+
+card 1
+Multiply by 5 Quickly
+To multiply any number by 5:
+Divide the number by 2, then multiply by 10.
+
+Example:
+
+* 48 × 5 = 24 × 10 = 240
+
+
+Try to be creative while showing the example. Use good animation.
+
+card 2
+generate example question. display the answer after some delay
+hide the card 2 first, display card 2 on swipe
+
+--- 
+
+
+html css js only
+mobile optimized
+
+card 1
+Multiply by 11 (Two-Digit Numbers)
+To multiply a two-digit number by 11:
+1. Keep the first digit.
+2. Add the two digits.
+3. Keep the last digit.
+Example: 32 × 11
+- First digit: 3
+- Add digits: 3 + 2 = 5
+- Last digit: 2
+Answer = 352
+
+use animation for displaying example
+
+Try to be creative while showing the example. Use good animation.
+
+card 2
+generate example question. display the answer after some delay
+hide the card 2 first, display card 2 on swipe
+
