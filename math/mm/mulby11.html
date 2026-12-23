@@ -45,15 +45,12 @@ nav button[aria-current="true"]{color:var(--hot)}
   <ol><li>Keep the first digit.</li><li>Add the two digits.</li><li>Keep the last digit.</li></ol>
   <p><strong>Example: 32 × 11</strong></p>
   <div id="demo" class="play">
-    <ul>
-            <li class="step" style="--d:0">First digit: 3</li>
-            <li class="step" style="--d:1">Last digit: 2</li>
-            <li class="step" style="--d:2">Add digits: 3 + 2 = 5</li>
-    </ul>
+    <ul><li class="step" style="--d:0">First digit: 3</li><li class="step" style="--d:1">Add digits: 3 + 2 = 5</li><li class="step" style="--d:2">Last digit: 2</li></ul>
     <div class="stage" id="stage1" aria-hidden="true"></div>
     <p class="total step" style="--d:3.3">Answer = 352</p>
   </div>
   <button id="replay">Replay example</button>
+  <button class="main push" id="go">Swipe left to practise</button>
 </div></section>
 <section id="c2" inert style="visibility:hidden"><div class="card">
   <h2>Your turn</h2>
