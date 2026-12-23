@@ -32,7 +32,7 @@ button{font:inherit;font-weight:700;min-height:48px;border-radius:12px;border:2p
 nav{display:flex;justify-content:center;gap:4px;padding:4px}
 nav button{width:48px;border:0;font-size:1.4rem;color:var(--soft)}
 nav button[aria-current="true"]{color:var(--hot)}
-.play .step{animation:pop .6s both;animation-delay:calc(var(--d)*.9s)}
+.play .step{animation:pop .6s both;animation-delay:calc(2s + var(--d)*.9s)}
 @keyframes pop{from{opacity:0;transform:translateY(-16px) scale(.6)}70%{transform:translateY(0) scale(1.12)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#track{transition:none}.play .step{animation:none}}
 </style>
@@ -176,6 +176,7 @@ $('replay').onclick = () => {
   el.classList.add('play');
   play($('stage1'), 32);
 };
+setTimeout(()=>{}, 2000);
 play($('stage1'), 32);
 $('next').onclick = question;
 document.querySelectorAll('nav button').forEach((d, k) => d.onclick = () => show(k));
