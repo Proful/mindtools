@@ -211,12 +211,12 @@
                 <div class="card-description">
                     Mental Math
                 </div>
-                <a href="${url}" target="_blank" class="card-link">Open Visualization →</a>
+                <a href="${url}" class="card-link">Open Visualization →</a>
             `;
             
             card.addEventListener('click', (e) => {
                 if (e.target.tagName !== 'A') {
-                    window.open(url, '_blank');
+                    window.open(url, '');
                 }
             });
             
